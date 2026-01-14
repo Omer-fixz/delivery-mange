@@ -1,0 +1,17 @@
+{
+  "name": "delivery-system",
+  "version": "1.0.0",
+  "description": "نظام وكلاء توصيل متكامل - Wasalni Delivery",
+  "private": true,
+  "workspaces": [
+    "apps/agent-app",
+    "apps/admin-dashboard",
+    "packages/shared",
+    "packages/firebase-functions"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces"
+  }
+}

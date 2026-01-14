@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-purple: #7c3aed;
+  --light-purple: #a855f7;
+  --purple-50: #faf5ff;
+  --purple-100: #f3e8ff;
+  --purple-200: #e9d5ff;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  direction: rtl;
+}
+
+.primary {
+  color: var(--primary-purple);
+}
+
+.bg-primary {
+  background-color: var(--primary-purple);
+}
+
+.border-primary {
+  border-color: var(--primary-purple);
+}
+
+.hover\:bg-primary:hover {
+  background-color: var(--primary-purple);
+}
+
+.text-primary {
+  color: var(--primary-purple);
+}
+
+.bg-purple-gradient {
+  background: linear-gradient(135deg, var(--primary-purple) 0%, var(--light-purple) 100%);
+}
+
+/* خريطة تفاعلية */
+.map-container {
+  height: calc(100vh - 120px);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* أنيميشن الوميض للمطاعم */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.3; }
+}
+
+.blink-animation {
+  animation: blink 1.5s infinite;
+}
+
+/* تحسين الاستجابة للجوال */
+@media (max-width: 768px) {
+  .map-container {
+    height: 50vh;
+  }
+  
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40vh;
+    z-index: 1000;
+  }
+}

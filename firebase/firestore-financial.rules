@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==================== Agents ====================
+    match /agents/{agentId} {
+      // المندوب يقرأ بيانات نفسه فقط
+      allow read: if request.auth.uid == agentId;
+      
+      // لا يسمح بأي تعديل مباشر من الواجهة
+      // التعديلات تتم فقط عبر Cloud Functions
+      allow write: if false;
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Orders ====================
+    match /orders/{orderId} {
+      // المندوب يقرأ الطلبات المعينة له فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      
+      // المندوب يمكنه تحديث حالة الطلب فقط (من pending إلى delivered)
+      allow update: if request.auth.uid == resource.data.agentId &&
+                       request.resource.data.status in ['picked', 'delivered'] &&
+                       resource.data.status != 'delivered'; // منع التعديل بعد التسليم
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Settlements ====================
+    match /settlements/{settlementId} {
+      // المندوب يقرأ تسوياته فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      
+      // لا يسمح بأي تعديل مباشر
+      allow write: if false;
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Ledger (السجل المالي) ====================
+    match /ledger/{entryId} {
+      // المندوب يقرأ سجله المالي فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      
+      // لا يسمح بأي تعديل
+      allow write: if false;
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Restaurants ====================
+    match /restaurants/{restaurantId} {
+      // المطعم يقرأ بيانات نفسه فقط
+      allow read: if request.auth.uid == restaurantId;
+      
+      // لا يسمح بأي تعديل مباشر
+      allow write: if false;
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Restaurant Settlements ====================
+    match /restaurantSettlements/{settlementId} {
+      // المطعم يقرأ تسوياته فقط
+      allow read: if request.auth.uid == resource.data.restaurantId;
+      
+      // لا يسمح بأي تعديل
+      allow write: if false;
+      
+      // الإدارة لها وصول كامل
+      allow read, write: if isAdmin();
+    }
+    
+    // ==================== Admins ====================
+    match /admins/{adminId} {
+      // Admin يقرأ بيانات نفسه فقط
+      allow read: if request.auth.uid == adminId;
+      
+      // لا يسمح بأي تعديل
+      allow write: if false;
+    }
+    
+    // ==================== دالة مساعدة ====================
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+  }
+}

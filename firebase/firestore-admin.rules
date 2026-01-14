@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==================== Agents ====================
+    match /agents/{agentId} {
+      // المندوب يقرأ بيانات نفسه فقط
+      allow read: if request.auth.uid == agentId;
+      
+      // Admin يقرأ جميع بيانات المندوبين
+      allow read: if isAdmin();
+      
+      // لا يسمح بأي تعديل مباشر من الواجهة
+      // جميع التعديلات تتم عبر Cloud Functions فقط
+      allow write: if false;
+      
+      // Admin يمكنه إنشاء مندوبين جدد (عند التسجيل)
+      allow create: if isAdmin() || isNewAgent();
+    }
+    
+    // ==================== Admin Logs ====================
+    match /admin_logs/{logId} {
+      // Admin فقط يمكنه قراءة السجلات
+      allow read: if isAdmin();
+      
+      // لا يسمح بأي تعديل أو حذف
+      // السجلات read-only بعد الإنشاء
+      allow write: if false;
+      allow delete: if false;
+      
+      // Cloud Functions فقط يمكنها إنشاء السجلات
+      allow create: if false;  // يتم الإنشاء من Cloud Functions فقط
+    }
+    
+    // ==================== Admins ====================
+    match /admins/{adminId} {
+      // Admin يقرأ بيانات نفسه فقط
+      allow read: if request.auth.uid == adminId;
+      
+      // لا يسمح بأي تعديل من الواجهة
+      allow write: if false;
+    }
+    
+    // ==================== دوال مساعدة ====================
+    
+    // التحقق من أن المستخدم Admin
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // التحقق من أن هذا مندوب جديد يسجل نفسه
+    function isNewAgent() {
+      return request.resource.data.createdAt == request.time &&
+             request.resource.data.status == 'pending';
+    }
+  }
+}

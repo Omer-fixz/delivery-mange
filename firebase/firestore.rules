@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // المندوبون - يمكن للمندوب قراءة بيانته فقط
+    match /agents/{agentId} {
+      allow read: if request.auth.uid == agentId;
+      allow write: if request.auth.uid == agentId && 
+                      request.resource.data.status == resource.data.status &&
+                      request.resource.data.phone == resource.data.phone;
+      allow read, write: if isAdmin();
+    }
+    
+    // الطلبات
+    match /orders/{orderId} {
+      // المندوب يمكنه قراءة الطلبات المعينة له فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      // المندوب يمكنه تحديث حالة الطلب فقط
+      allow update: if request.auth.uid == resource.data.agentId &&
+                       request.resource.data.status in ['picked', 'delivered'];
+      // الإدارة يمكنها قراءة وكتابة جميع الطلبات
+      allow read, write: if isAdmin();
+    }
+    
+    // المطاعم
+    match /restaurants/{restaurantId} {
+      allow read: if request.auth.uid == restaurantId;
+      allow read, write: if isAdmin();
+    }
+    
+    // العُهدات
+    match /settlements/{settlementId} {
+      // المندوب يمكنه قراءة عُهداته فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      // الإدارة يمكنها قراءة وكتابة جميع العُهدات
+      allow read, write: if isAdmin();
+    }
+    
+    // المعاملات المالية
+    match /transactions/{transactionId} {
+      // المندوب يمكنه قراءة معاملاته فقط
+      allow read: if request.auth.uid == resource.data.agentId;
+      // الإدارة يمكنها قراءة جميع المعاملات
+      allow read: if isAdmin();
+    }
+    
+    // دالة مساعدة للتحقق من الإدارة
+    function isAdmin() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+  }
+}

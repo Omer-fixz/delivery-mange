@@ -1,0 +1,46 @@
+{
+  "name": "wasalni-admin-dashboard",
+  "version": "1.0.0",
+  "description": "لوحة تحكم مسؤول التوصيل - وصلني",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.1.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "firebase": "^10.7.0",
+    "firebase-admin": "^12.0.0",
+    "next-auth": "^4.24.0",
+    "zustand": "^4.4.0",
+    "axios": "^1.6.0",
+    "date-fns": "^2.30.0",
+    "react-hot-toast": "^2.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32"
+  },
+  "keywords": [
+    "delivery",
+    "dashboard",
+    "sudan",
+    "arabic",
+    "fleet-management",
+    "logistics"
+  ],
+  "author": "Wasalni Team",
+  "license": "MIT"
+}
